@@ -1,0 +1,124 @@
+{
+  "name": "focus-explorer",
+  "displayName": "Focus Explorer",
+  "description": "A filtered mirror of the Explorer — show only the folders you care about",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "focus-explorer-container",
+          "title": "Focus Explorer",
+          "icon": "media/focus-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "focus-explorer-container": [
+        {
+          "id": "focusExplorerView",
+          "name": "Focus Explorer"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "focusExplorer.focusFolder",
+        "title": "Focus Folder"
+      },
+      {
+        "command": "focusExplorer.unfocusFolder",
+        "title": "Unfocus Folder"
+      },
+      {
+        "command": "focusExplorer.clearAll",
+        "title": "Focus Explorer: Clear All"
+      },
+      {
+        "command": "focusExplorer.toggleEnabled",
+        "title": "Focus Explorer: Toggle Filtering",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "focusExplorer.refresh",
+        "title": "Focus Explorer: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "focusExplorer.revealInExplorer",
+        "title": "Reveal in Explorer"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "focusExplorer.toggleEnabled",
+          "when": "view == focusExplorerView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "focusExplorer.refresh",
+          "when": "view == focusExplorerView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "focusExplorer.clearAll",
+          "when": "view == focusExplorerView",
+          "group": "2_clear"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "focusExplorer.focusFolder",
+          "when": "view == focusExplorerView && viewItem =~ /^folder/ && viewItem != folderFocused && viewItem != folderRoot",
+          "group": "1_focus"
+        },
+        {
+          "command": "focusExplorer.unfocusFolder",
+          "when": "view == focusExplorerView && viewItem == folderFocused",
+          "group": "1_focus"
+        },
+        {
+          "command": "focusExplorer.revealInExplorer",
+          "when": "view == focusExplorerView && viewItem =~ /^folder/",
+          "group": "2_navigate"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "focusExplorer.focusFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "7_modification"
+        },
+        {
+          "command": "focusExplorer.unfocusFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "7_modification"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "tsc --noEmit",
+    "test": "node ./out/test/runTests.js",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^25.5.2",
+    "@types/vscode": "^1.115.0",
+    "@vscode/test-electron": "^2.5.2",
+    "mocha": "^11.7.5",
+    "typescript": "^6.0.2"
+  }
+}
