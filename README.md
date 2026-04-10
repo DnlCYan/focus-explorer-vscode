@@ -4,20 +4,25 @@ A VS Code extension that provides a filtered mirror of the Explorer file tree. F
 
 ## Features
 
-- **Focus folders**: Right-click any folder → "Focus Folder" to pin it
-- **Filtered tree**: Only focused folders and their full subtrees are shown, connected by minimal path scaffolding
+- **Focus files and folders**: Right-click any file or folder → "Focus" to pin it
+- **Filtered tree**: Only focused items and their full subtrees are shown, connected by minimal path scaffolding
 - **No workspace changes**: Search/Find still works across everything
-- **Toggle filtering**: Quick enable/disable without losing your focus list
+- **Toggle filtering**: Quick enable/disable without losing your focus list (`Ctrl+Alt+F`)
 - **Works in both panels**: Add/remove focuses from Explorer or Focus Explorer
+- **Auto-reveal**: Active file is automatically revealed in Focus Explorer
+- **File decorator**: Focused items show a dot badge in the native Explorer
+- **Quick pick**: Manage all focused items at once via "Focus Explorer: Select Focused Folders..."
+- **Focus current file's folder**: Quickly focus the parent folder of the active file
 
 ## Usage
 
-1. Open the Focus Explorer panel (funnel icon in the Activity Bar)
-2. Right-click any folder → "Focus Folder"
-3. The tree collapses to show only your focused folders
-4. Right-click a focused folder → "Unfocus Folder" to remove it
-5. Use the eye icon to toggle filtering on/off
+1. Open the Focus Explorer panel (eye icon in the Activity Bar)
+2. Right-click any file or folder → "Focus"
+3. The tree collapses to show only your focused items
+4. Right-click a focused item → "Unfocus" to remove it
+5. Use the eye icon or `Ctrl+Alt+F` to toggle filtering on/off
 6. Use "Focus Explorer: Clear All" from the command palette to reset
+7. Use "Focus Explorer: Select Focused Folders..." to manage all focuses at once
 
 ## Install
 
