@@ -68,6 +68,11 @@
       {
         "command": "focusExplorer.selectFolders",
         "title": "Focus Explorer: Select Focused Folders..."
+      },
+      {
+        "command": "focusExplorer.openConfig",
+        "title": "Focus Explorer: Open Config File",
+        "icon": "$(gear)"
       }
     ],
     "keybindings": [
@@ -104,6 +109,11 @@
           "command": "focusExplorer.clearAll",
           "when": "view == focusExplorerView",
           "group": "2_clear"
+        },
+        {
+          "command": "focusExplorer.openConfig",
+          "when": "view == focusExplorerView",
+          "group": "navigation@3"
         }
       ],
       "view/item/context": [

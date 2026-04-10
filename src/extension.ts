@@ -7,13 +7,10 @@ import * as path from "path";
 let treeView: vscode.TreeView<FocusTreeItem>;
 
 export function activate(context: vscode.ExtensionContext): void {
-  const store = new FocusStore(context.globalState);
+  const store = new FocusStore();
   const provider = new FocusTreeDataProvider(store);
 
-  const workspaceUris = (vscode.workspace.workspaceFolders ?? []).map(
-    (f) => f.uri.toString()
-  );
-  store.enableSync(workspaceUris);
+  store.watchConfigFile();
 
   treeView = vscode.window.createTreeView("focusExplorerView", {
     treeDataProvider: provider,
@@ -108,6 +105,22 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("focusExplorer.refresh", () => {
       provider.refresh();
+    })
+  );
+
+  // Open Config File
+  context.subscriptions.push(
+    vscode.commands.registerCommand("focusExplorer.openConfig", async () => {
+      const configUri = store.getConfigUri();
+
+      // Create the file if it doesn't exist
+      try {
+        await vscode.workspace.fs.stat(configUri);
+      } catch {
+        await vscode.workspace.fs.writeFile(configUri, Buffer.from("{}\n", "utf-8"));
+      }
+
+      await vscode.commands.executeCommand("vscode.open", configUri);
     })
   );
 
