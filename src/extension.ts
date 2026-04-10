@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { FocusStore } from "./focusStore";
 import { FocusTreeDataProvider, FocusTreeItem } from "./focusTreeDataProvider";
+import { FocusDecorationProvider } from "./focusDecorationProvider";
 import * as path from "path";
 
 let treeView: vscode.TreeView<FocusTreeItem>;
@@ -119,6 +120,124 @@ export function activate(context: vscode.ExtensionContext): void {
         await vscode.commands.executeCommand("revealInExplorer", item.uri);
       }
     )
+  );
+
+  // File decoration provider — shows badge on focused folders in Explorer
+  const decorationProvider = new FocusDecorationProvider(store);
+  context.subscriptions.push(
+    vscode.window.registerFileDecorationProvider(decorationProvider)
+  );
+
+  // Focus current file's folder
+  context.subscriptions.push(
+    vscode.commands.registerCommand("focusExplorer.focusCurrentFileFolder", async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) {
+        vscode.window.showInformationMessage("No active file.");
+        return;
+      }
+
+      const fileUri = editor.document.uri;
+      const folder = vscode.workspace.getWorkspaceFolder(fileUri);
+      if (!folder) return;
+
+      const fileRelPath = path.posix.relative(
+        folder.uri.fsPath, fileUri.fsPath
+      ).split(path.sep).join("/");
+
+      const segments = fileRelPath.split("/");
+      segments.pop(); // remove filename
+      const parentRelPath = segments.join("/");
+
+      if (!parentRelPath) return;
+
+      if (store.isFocused(folder.uri.toString(), parentRelPath)) {
+        vscode.window.showInformationMessage(`"${parentRelPath}" is already focused.`);
+        return;
+      }
+
+      await store.addFocus(folder.uri.toString(), parentRelPath);
+    })
+  );
+
+  // Quick pick — select focused folders
+  context.subscriptions.push(
+    vscode.commands.registerCommand("focusExplorer.selectFolders", async () => {
+      const folders = vscode.workspace.workspaceFolders;
+      if (!folders || folders.length === 0) return;
+
+      // Gather all currently focused paths across workspace roots
+      const allFocused: { label: string; workspaceUri: string; relativePath: string }[] = [];
+      for (const folder of folders) {
+        const state = store.getState(folder.uri.toString());
+        for (const fp of state.focusedPaths) {
+          const label = folders.length > 1 ? `${folder.name}/${fp}` : fp;
+          allFocused.push({ label, workspaceUri: folder.uri.toString(), relativePath: fp });
+        }
+      }
+
+      if (allFocused.length === 0) {
+        vscode.window.showInformationMessage("No focused folders. Right-click a folder to focus it.");
+        return;
+      }
+
+      const items = allFocused.map((f) => ({
+        label: f.label,
+        picked: true,
+        workspaceUri: f.workspaceUri,
+        relativePath: f.relativePath,
+      }));
+
+      const selected = await vscode.window.showQuickPick(items, {
+        canPickMany: true,
+        placeHolder: "Uncheck folders to unfocus them",
+        title: "Focused Folders",
+      });
+
+      if (selected === undefined) return; // cancelled
+
+      const selectedSet = new Set(selected.map((s) => `${s.workspaceUri}::${s.relativePath}`));
+
+      for (const item of items) {
+        const key = `${item.workspaceUri}::${item.relativePath}`;
+        if (!selectedSet.has(key)) {
+          await store.removeFocus(item.workspaceUri, item.relativePath);
+        }
+      }
+    })
+  );
+
+  // Auto-reveal active file in Focus Explorer
+  // Track last active file so we can reveal it when the panel becomes visible
+  let pendingRevealUri: vscode.Uri | undefined;
+
+  context.subscriptions.push(
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      if (!editor) return;
+      pendingRevealUri = editor.document.uri;
+      if (treeView.visible) {
+        const item = provider.resolveFileItem(editor.document.uri);
+        if (item) {
+          treeView.reveal(item, { select: true, focus: false, expand: true });
+        }
+      }
+    })
+  );
+
+  // When the panel becomes visible, reveal the last active file
+  // Use setTimeout(0) to let the tree render first, reducing visual jank
+  context.subscriptions.push(
+    treeView.onDidChangeVisibility((e) => {
+      if (e.visible && pendingRevealUri) {
+        const uri = pendingRevealUri;
+        setTimeout(() => {
+          const item = provider.resolveFileItem(uri);
+          if (item) {
+            treeView.reveal(item, { select: true, focus: false, expand: true });
+          }
+        }, 0);
+      }
+    })
   );
 
   // FileSystemWatcher

@@ -2,9 +2,14 @@
   "name": "focus-explorer",
   "displayName": "Focus Explorer",
   "description": "A filtered mirror of the Explorer — show only the folders you care about",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "publisher": "dnlcyan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DnlCYan/focus-explorer-vscode.git"
+  },
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.115.0"
   },
   "categories": [
     "Other"
@@ -32,11 +37,11 @@
     "commands": [
       {
         "command": "focusExplorer.focusFolder",
-        "title": "Focus Folder"
+        "title": "Focus"
       },
       {
         "command": "focusExplorer.unfocusFolder",
-        "title": "Unfocus Folder"
+        "title": "Unfocus"
       },
       {
         "command": "focusExplorer.clearAll",
@@ -55,6 +60,32 @@
       {
         "command": "focusExplorer.revealInExplorer",
         "title": "Reveal in Explorer"
+      },
+      {
+        "command": "focusExplorer.focusCurrentFileFolder",
+        "title": "Focus Explorer: Focus Current File's Folder"
+      },
+      {
+        "command": "focusExplorer.selectFolders",
+        "title": "Focus Explorer: Select Focused Folders..."
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "focusExplorer.toggleEnabled",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+alt+f"
+      }
+    ],
+    "colors": [
+      {
+        "id": "focusExplorer.focusedBadge",
+        "description": "Badge color for focused folders in Explorer",
+        "defaults": {
+          "dark": "#75beff",
+          "light": "#007acc",
+          "highContrast": "#75beff"
+        }
       }
     ],
     "menus": {
@@ -82,8 +113,18 @@
           "group": "1_focus"
         },
         {
+          "command": "focusExplorer.focusFolder",
+          "when": "view == focusExplorerView && viewItem == file",
+          "group": "1_focus"
+        },
+        {
           "command": "focusExplorer.unfocusFolder",
           "when": "view == focusExplorerView && viewItem == folderFocused",
+          "group": "1_focus"
+        },
+        {
+          "command": "focusExplorer.unfocusFolder",
+          "when": "view == focusExplorerView && viewItem == fileFocused",
           "group": "1_focus"
         },
         {
@@ -95,12 +136,10 @@
       "explorer/context": [
         {
           "command": "focusExplorer.focusFolder",
-          "when": "explorerResourceIsFolder",
           "group": "7_modification"
         },
         {
           "command": "focusExplorer.unfocusFolder",
-          "when": "explorerResourceIsFolder",
           "group": "7_modification"
         }
       ]

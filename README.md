@@ -21,14 +21,25 @@ A VS Code extension that provides a filtered mirror of the Explorer file tree. F
 
 ## Install
 
+### Option 1: Download from GitHub Releases
+
+1. Go to the [Releases page](https://github.com/DnlCYan/focus-explorer-vscode/releases)
+2. Download the latest `.vsix` file
+3. Install it:
+
 ```bash
-code --install-extension focus-explorer-0.1.0.vsix
+code --install-extension focus-explorer-0.1.1.vsix
 ```
 
-## Build from source
+Or in VS Code: `Ctrl+Shift+P` → "Extensions: Install from VSIX..." → select the downloaded file.
+
+### Option 2: Build from source
 
 ```bash
+git clone https://github.com/DnlCYan/focus-explorer-vscode.git
+cd focus-explorer-vscode
 npm install
 npm run compile
 npm run package
+code --install-extension focus-explorer-0.1.1.vsix
 ```

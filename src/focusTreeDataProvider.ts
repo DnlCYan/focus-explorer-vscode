@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import * as path from "path";
 import { FocusStore } from "./focusStore";
 import { readDirectory, pathExists } from "./fileSystemHelper";
 
@@ -87,7 +88,7 @@ export class FocusTreeDataProvider implements vscode.TreeDataProvider<FocusTreeI
         item.contextValue = "folder";
       }
     } else {
-      item.contextValue = "file";
+      item.contextValue = role === PathRole.Focused ? "fileFocused" : "file";
     }
 
     return item;
@@ -161,6 +162,71 @@ export class FocusTreeDataProvider implements vscode.TreeDataProvider<FocusTreeI
     }
 
     return children;
+  }
+
+  getParent(element: FocusTreeItem): FocusTreeItem | undefined {
+    if (element.relativePath === "") return undefined;
+
+    const segments = element.relativePath.split("/");
+    segments.pop();
+    const parentRelPath = segments.join("/");
+
+    const folder = vscode.workspace.workspaceFolders?.find(
+      (f) => f.uri.toString() === element.workspaceUri
+    );
+    if (!folder) return undefined;
+
+    if (parentRelPath === "") {
+      return {
+        uri: folder.uri,
+        relativePath: "",
+        name: folder.name,
+        fileType: vscode.FileType.Directory,
+        workspaceUri: element.workspaceUri,
+      };
+    }
+
+    return {
+      uri: vscode.Uri.joinPath(folder.uri, parentRelPath),
+      relativePath: parentRelPath,
+      name: segments[segments.length - 1],
+      fileType: vscode.FileType.Directory,
+      workspaceUri: element.workspaceUri,
+    };
+  }
+
+  /**
+   * Build a FocusTreeItem for a file URI, if it's visible in the current tree.
+   * Returns undefined if the file is outside focused subtrees.
+   */
+  resolveFileItem(fileUri: vscode.Uri): FocusTreeItem | undefined {
+    const folder = vscode.workspace.getWorkspaceFolder(fileUri);
+    if (!folder) return undefined;
+
+    const workspaceUri = folder.uri.toString();
+    const relativePath = path.posix.relative(
+      folder.uri.fsPath, fileUri.fsPath
+    ).split(path.sep).join("/");
+
+    if (!relativePath || relativePath === ".") return undefined;
+
+    const state = this.store.getState(workspaceUri);
+    const isFiltering = state.filteringEnabled && state.focusedPaths.length > 0;
+
+    if (isFiltering) {
+      const role = classifyPath(relativePath, state.focusedPaths);
+      if (role === PathRole.Unrelated || role === PathRole.Ancestor) {
+        return undefined;
+      }
+    }
+
+    return {
+      uri: fileUri,
+      relativePath,
+      name: path.posix.basename(relativePath),
+      fileType: vscode.FileType.File,
+      workspaceUri,
+    };
   }
 
   dispose(): void {
